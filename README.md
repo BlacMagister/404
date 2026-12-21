@@ -1,7 +1,9 @@
-# Jembatan Pulang
+# Nadi Turbo
 
 [Tonton film](https://blacmagister.github.io/404/)
 
-Blender menjalankan film.py dengan bpy, Python membuat musik lewat score.py, lalu FFmpeg menyatukan 576 frame dan audio. Jalankan bash render.sh untuk membuat site/ secara lokal. Setiap push ke main menerbitkan hasil melalui GitHub Pages.
+Film balapan 150 detik, 1280 × 720, 24 fps. Jalankan `bash render.sh` dari root repo dengan g++, Cairo, font DejaVu Sans, Python 3, NumPy dan FFmpeg. Hasil ada di site/. GitHub Actions menerbitkan hasil ke Pages saat push ke main.
 
-Untuk alat tambahan, gunakan npm ci untuk Three.js, Motion Canvas, React, TypeScript dan Remotion. Gunakan micromamba create -f environment.yml untuk Manim dan kompiler GLSL. Houdini memerlukan instalasi dan lisensi SideFX terpisah.
+- race/race.cpp menghitung posisi pembalap, kamera, lintasan, level, grafis 3D dan papan hasil.
+- race/music.py menyintesis musik stereo, suara mesin dan efek.
+- archive/ menyimpan proyek Blender Jembatan Pulang. Jalankan dari direktori archive.

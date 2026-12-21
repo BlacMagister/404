@@ -1,13 +1,10 @@
-set -eu
-frames=${FRAMES:-$(mktemp -d)}
+set -euo pipefail
+temp=$(mktemp -d)
 mkdir -p site
+g++ -O3 -std=c++17 race/race.cpp -l:libcairo.so.2 -o "$temp/race"
+python3 race/music.py "$temp/score.wav"
+"$temp/race" 0 3600 | ffmpeg -y -loglevel error -f rawvideo -pixel_format bgr0 -video_size 1280x720 -framerate 24 -i - \
+    -i "$temp/score.wav" -c:a aac -b:a 192k -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -movflags +faststart site/nadi.mp4
+test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 site/nadi.mp4)" = 3600
+ffmpeg -y -loglevel error -ss 2 -i site/nadi.mp4 -frames:v 1 site/nadi.jpg
 cp index.html site/
-if [ -z "${FRAMES:-}" ]; then
-  FRAMES="$frames" blender -b --factory-startup --python-exit-code 1 -P film.py > "$frames/log" || { tail -40 "$frames/log"; exit 1; }
-fi
-python3 score.py "$frames/music.wav"
-test "$(find "$frames" -name '*.png' | wc -l)" -eq 576
-ffmpeg -y -v error -framerate 24 -i "$frames/%04d.png" -i "$frames/music.wav" \
-  -c:a aac -c:v libx264 -vf "fade=in:st=0:d=0.35,fade=out:st=23.4:d=0.6" -crf 16 -pix_fmt yuv420p -movflags +faststart site/film.mp4
-cp "$frames/0548.png" site/poster.png
-ffprobe -v error -show_entries stream=codec_name,duration site/film.mp4

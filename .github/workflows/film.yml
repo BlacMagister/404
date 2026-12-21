@@ -11,27 +11,7 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  frames:
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        start: [1, 73, 145, 217, 289, 361, 433, 505]
-    steps:
-      - uses: actions/checkout@v6
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
-      - name: Render 72 frames
-        env:
-          START: ${{ matrix.start }}
-        run: |
-          mkdir frames
-          FRAMES="$PWD/frames" END=$((START+71)) blender -b --factory-startup --python-exit-code 1 -P film.py > render.log || { tail -40 render.log; exit 1; }
-      - uses: actions/upload-artifact@v6
-        with:
-          name: frames-${{ matrix.start }}
-          path: frames/
-          retention-days: 1
   film:
-    needs: frames
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
@@ -39,16 +19,11 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: frames-*
-          path: frames
-          merge-multiple: true
-      - name: Install FFmpeg
+      - name: Install renderer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
-      - run: FRAMES=frames bash render.sh
+          sudo apt-get install -y --no-install-recommends g++ libcairo2 ffmpeg fonts-dejavu-core python3-numpy
+      - run: PATH=/usr/bin:$PATH bash render.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
