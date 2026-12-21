@@ -27,7 +27,7 @@ chords=[[48,52,55,59],[43,47,50,55],[45,48,52,55],[41,45,48,52],[50,53,57,60],[4
 melody=[[76,79,83,81],[79,74,71,74],[72,76,79,76],[77,76,72,69],[74,77,81,84],[83,79,77,74]]
 for i in range(41):
     at=i*2
-    if 26<=at<32 or 36<=at<42 or 64<=at<68:continue
+    if at in (14,26,28,40,42,62):continue
     c=[0,1,2,3,4,5,0,1][i%8]
     if i>=34:c=[3,4,1,2,3,5,0][i-34]
     ns=chords[c]
@@ -43,25 +43,28 @@ for i in range(41):
         sec=at+[0,.66,1,1.33][j]
         note(sec,n,1.29,.13,-.14)
         note(sec+.17,n,.85,.032,.45)
-for start,end,count,side in [(5.7,13.2,15,-.45),(13,18.8,11,.45),(52,56.4,6,0)]:
-    for j in range(1,count+1):
-        u=np.interp(j/count,np.linspace(0,1,501)**2*(3-2*np.linspace(0,1,501)),np.linspace(0,1,501))
-        sound(start+(end-start)*u,185+j%2*54,.133,.18,side,'pop',-850)
-for a,d in [(26,1.9),(29,2.8),(36,1.95),(63.1,1.95)]:
-    sound(a,0,d,.125,.3,'air')
-    for j in range(4):sound(a+d*j/5,315+63*j,.28,.073,.26,'pop',456)
-for a in (38,65.32):
-    sound(a-.08,0,.54,.64,.24,'air')
-    sound(a,950,.48,.26,.23,'pop',-1800)
-    sound(a+.1,186,.48,.39,-.22,'pop',-330)
-    for j,n in enumerate([84,88,86,83,81,79,76,74,72,69,67,64]):
-        note(a+.15+.125*j,n,.6,.12,.5-j*.08)
-for i in range(11):
-    sound(46.22+.39*i,525+58*(i%3),.23,.115,.28,'pop',590)
-for a in [55.94,56.12]:
-    sound(a,412,.22,.24,0,'pop',1950)
-for i,n in enumerate([72,76,79,83,84,88]):
-    note(56.15+i*.12,n,1.68,.135)
+# Alternating footsteps, synchronized to the world-space plants.
+for start,step,n,pan in [(4.45,.328,15,-.4),(5.9,.328,15,.4),(54.25,.48,3,-.2)]:
+    for i in range(n):
+        sound(start+step*(i+1),172+i%2*60,.13,.115,pan,'pop',-950)
+for j,f in enumerate((16,29,43,64)):
+    for k in range(3):
+        sound(f-3+k,930+120*k,.155,.114,0,'pop')
+    for dt in (0,.082):
+        sound(f+dt,0,.052,.82,0,'air')
+        sound(f+dt,340,.09,.27,0,'pop',-2950)
+    sound(f+.35,0,.62,.15,0,'air')
+    sound(f+.4,224,.61,.046,0,'pad',-82)
+    for k,n in enumerate([[76,72],[76,72,67],[84,81,77,72],[72,76,79,84]][j]):
+        note(f+1.18+k*.17,n,.8,.128)
+sound(39.16,0,3.3,.26,-.24,'air')
+sound(40.05,430,1.2,.09,.22,'pad',350)
+sound(41.27,830,1.1,.087,-.27,'pad',-528)
+sound(42.12,212,.33,.25,-.25,'pop',-295)
+for a,pan,count in [(47.4,.38,9),(49.29,-.37,7)]:
+    for k in range(count):
+        sound(a+.46*k,448+35*(k%3)+pan*136,.25,.122,pan,'pop',636)
+for i in range(4):sound(71+i*.62,0,.68,.115,0,'air')
 for j in range(41):sound(j*2,0,3,.014,-.22 if j%2 else .22,'air')
 mix[-R:]*=np.linspace(1,0,R)[:,None]
 with wave.open(sys.argv[1],'wb') as f:

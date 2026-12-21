@@ -67,7 +67,7 @@ void background(){
     glow(965,461,388,321,0xffbe65,.36,2);
     for(int i=0;i<55;i++){
         float x=822+noise(i*57)*279,y=511+noise(17+i)*214;
-        glow(x,y,4+noise(i)*15,2+noise(i)*6,0xfff8cf,.67,1);
+        glow(x+6*sin(t*1.6+i),y+2*cos(t+i),4+noise(i)*15,2+noise(i)*6,0xfff8cf,.43+.28*sin(3*t+i),1);
     }
     for(int i=0;i<25;i++){
         float x=-204+99*i,y=19+107*sin(.0025*x+.32);
@@ -133,63 +133,99 @@ void label(int n,float x,float y,float alpha,float size=1,Col color=0xfff8e8,boo
         }
     }
 }
+const int honey=0xffd042,cream=0xfff5e3,red=0xf22d56,orange=0xff812d,brown=0x361a22;
+const float shutters[]={16,29,43,64};
 struct Duck {
     int d;
-    float x,y,hx,hy,turn,lean,blink,happy,flap,step,walk,blush;
+    float x,y,hx,hy,turn,lean,blink,happy,flap,blush,gaze,down,wide,beak;
+    float foot[2],height[2];
 };
-const int honey=0xffd042,cream=0xfff5e3,red=0xf22d56,orange=0xff812d,brown=0x361a22;
-float sneeze(){return hump(37.88,38.55)+.6*hump(65.15,65.75);}
+float swing(float a,float b){float u=sat((t-a)/(b-a));return sin(pi*u)*sin(pi*u);}
+float bounce(float a,float freq,float decay){
+    float u=max(0.f,t-a);return sin(u*freq)*exp(-decay*u);
+}
+float gust(){return p(39.4,42.6,.92);}
+float laughter(int d){
+    float start=d>0?49.2:47.25;
+    return p(start,53.6,.8)*(.55+.45*sin((t-start)*13+sin(t*4)));
+}
+// A foot moves only during its own swing. Its world-space target is fixed
+// throughout the next step, including the last half-step into a standing pose.
 Duck actor(int d){
+    Duck a{};a.d=d;
     bool boy=d==1;
-    float entry=boy?e(5.7,13.2):e(13,18.8);
-    float walk=sin(entry*pi)+.56*hump(52,57);
-    float stride=entry*(boy?15:11)*pi+6*pi*e(52,57);
-    float kiss=e(52,56.4)-e(59.7,61.8);
-    float cuddle=e(55,58);
-    float x=boy?lerp1(-448,588,entry):lerp1(2310,1332,entry);
-    x+=d*(148*cuddle+39*kiss);
-    float fall=boy?hump(38.04,39.15):0;
-    x-=83*fall;
-    float y=849-24*abs(sin(stride))-49*fall;
-    float sniff=p(23,38.45,1.6);
-    float ah=hump(26,28)+hump(29,32)+hump(35.8,38)+.75*hump(63,65.25);
-    float laugh=p(46.1,51.8,.7);
-    float sad=p(39.6,47.8,1.6);
-    float lean=boy?.085*sin(stride)*walk+.19*sad-.29*fall+.115*p(48,52):.12*sin(stride)*walk-.26*ah+.42*sneeze()+.13*sniff+.13*laugh*sin(t*11);
-    float hx=x+d*(17+18*kiss+32*lean)+(!boy?-86*sniff-74*sneeze():0);
-    float hy=y-344+5*sin(3*t+(boy?1:0))+ (boy?33*sad-12*hump(49,50): -33*ah+59*sneeze()-22*abs(sin(10*t))*laugh+27*sniff);
-    hy+=boy?9*kiss:-13*kiss;
-    float blink=0;
-    for(float b:{8.f,11.7f,15.1f,19.5f,22.4f,25.f,28.5f,32.4f,34.6f,36.7f,38.f,39.f,42.f,43.8f,49.3f,52.1f,61.8f,66.f,73.f,79.f})
-        blink=max(blink,hump(b+(boy?0:.21),b+(boy?.21:.43)));
-    float happy=boy?p(10,13)+p(32.7,35.1)+p(56,61)+p(69,78):laugh+p(55.8,60.3)+p(68,78);
-    blink=max(blink,boy?fall:max(sneeze(),ah*.86f));
-    float turn=boy?.62-.57*p(40,51,1.5):.69-.54*p(46,50,1);
-    turn+=(boy?.28:.43)*kiss;
-    turn-=.49*e(67,70);
-    return {d,x,y,hx,hy,turn,lean,sat(blink),sat(happy),walk*.5f+(!boy?laugh:.4f*hump(33,34)),stride,walk,boy?e(55,57):.44f};
+    float home=960-d*308;
+    float start=boy?4.45:5.9;
+    float walk=0,rock=0;
+    auto steps=[&](float at,int count,float duration,float length){
+        float u=clamp((t-at)/duration,0.f,float(count));
+        for(int i=0;i<count;i++){
+            float phase=sat(u-i);
+            float lift=sin(pi*phase);
+            int k=i%2;
+            a.foot[k]+=length*(i==0||i==count-1?1:2)*smooth(phase);
+            a.height[k]+=lift*lift*41;
+            rock+=(k?1:-1)*lift;
+            walk+=lift*lift;
+        }
+    };
+    steps(start,15,.328,950.f/14);
+    steps(54.25,3,.48,48);
+    float base=home-950*d;
+    a.x=base+d*(a.foot[0]+a.foot[1])*.5;
+    for(int k=0;k<2;k++)a.foot[k]=base+d*a.foot[k]+(k?65:-65);
+    float glance=boy?p(9.45,12.34,.63)+p(21.6,24.4,.6)+p(33,35.7,.55):p(10,12.35,.47)+p(20.45,24,.52)+p(33.7,36.1,.6);
+    float surprise=p(41.4,44.1,.44);
+    float laugh=laughter(d);
+    float cuddle=e(58.2,60.2);
+    float lookUp=boy?p(40.5,42.7,.52)+p(46.5,49.4,.48):p(40,42,.42);
+    float shy=boy?p(20.9,23,.52)+p(46.5,49,.53):p(33.5,36,.64);
+    float flinch=0,focus=0,down=0;
+    for(float f:shutters){
+        flinch+=bounce(f,15,4);
+        focus+=p(f-3.25,f+.12,.48);
+        down+=p(f+.32,f+4.72,.48);
+    }
+    float breath=sin(2.75*t+(boy?0:1.6));
+    a.y=848-16*walk-13*laugh+5*breath+7*flinch+11*shy-7*focus;
+    float side=glance+p(46.6,57.1,1)+p(67.6,73.9,1);
+    a.turn=.53*side+.46*e(54,56)*(1-e(57,59))+.51*p(start,start+5.2,.65);
+    a.turn=min(.72f,a.turn+.35f*p(59.5,62.95,.65));
+    a.gaze=d*(16*(p(9.08,10.3,.23)+p(20.28,21.95,.21)+p(33,34.35,.21)+p(46.5,48.3,.25)+p(53.5,55,.32))+9*side);
+    a.down=18*down-27*lookUp+6*shy;
+    a.lean=.081*rock+.11*shy+.12*glance+.16*cuddle+.19*laugh+d*(.18*gust()-.13*bounce(42.2,9,2.6));
+    a.lean+=.035*sin(2.4*t+d)+.082*flinch+.16*swing(56.6,57.65);
+    a.hx=a.x+d*(16*a.turn+16*cuddle+7*rock-21*shy)+40*d*a.lean-24*gust();
+    a.hy=a.y-344+4*sin(2.75*t+d*.6-.5)+20*down+18*shy-17*lookUp-14*laugh-12*surprise;
+    a.hy+=5*d*cuddle+6*bounce(start+4.85,14,3);
+    for(float at:{7.3f,10.7f,12.53f,20.8f,22.7f,24.4f,30.1f,33.65f,36.4f,40.52f,44.8f,47.25f,53.6f,56.25f,67.85f,70.1f,73.5f,79.1f})
+        a.blink=max(a.blink,swing(at+(boy?0:.36),at+(boy?.216:.57)));
+    a.blink=max(a.blink,boy?p(15.85,16.19,.12):p(28.85,29.2,.12));
+    a.happy=sat(p(start+2.5,start+4.4,.5)+p(boy?49.3:47.35,53.5,.55)+p(boy?62.72:61.41,67.2,.56)+p(69.15,74.9,.75));
+    a.wide=sat((boy?p(25.3,29.8,.69):0)+p(37,43.6,.8));
+    a.flap=rock*.35+sin(13*t)*laugh*.4;
+    a.blush=.23+.65*shy+.66*cuddle;
+    a.beak=.87*laugh+.94*surprise+.3*flinch+.41*swing(21,21.6);
+    return a;
 }
 void duck(Duck a){
     int d=a.d;
     bool boy=d==1;
     float x=a.x,y=a.y,hx=a.hx,hy=a.hy;
     Col main=boy?honey:cream,wing=boy?0xffb51b:0xffe5c9;
-    glow(x,875,290,64,0x300f1d,.55,2);glow(x,874,171,28,0x260b13,.7,2);
-    for(int k:{-1,1}){
-        float lift=max(0.f,k*sin(a.step));
-        ball(x+65*k+27*k*cos(a.step)*a.walk,857-48*lift+min(0.f,y-825),33,62,25,33,orange,k*.05,SILK);
+    glow(x,875,281,60,0x300f1d,.51,2);
+    for(int k=0;k<2;k++){
+        glow(a.foot[k],879,82,13,0x1a0613,.72-.012*a.height[k],2);
+        ball(a.foot[k],857-a.height[k],33,62,25,33,orange,d*a.height[k]*.004,SILK);
     }
-    ball(x,y-135,0,158,155,130,main);
-    ball(x+d*25,y-118,51,122,122,92,boy?0xffe497:0xfffbeb);
-    for(int k:{-1,1}){
-        float flap=sin(a.step)*a.walk*.45+a.flap*sin(12*t);
-        float reach=(boy&&k==1)?p(6,43,1):0;
-        ball(x+k*(143+reach*30),y-142-50*reach+flap*20,85,49,99,63,wing,k*(.38+flap+.68*reach));
-    }
+    float stretch=848-y;
+    ball(x,y-135+stretch*.48,0,158-stretch*.12,155+stretch*.5,130,main);
+    ball(x+d*15,y-118+stretch*.43,51,122,122+stretch*.43,92,boy?0xffe497:0xfffbeb);
     if(boy){
+        float scarf=gust()*(1+.19*sin(t*17))+.11*a.flap;
         ball(x,y-218,123,144,41,49,0xb61544,-.02);
-        ball(x-86,y-161,155,30,88,26,red,.34);
-        ball(x-106,y-103,176,29,9,8,0xffb79e,.34);
+        ball(x-86-48*scarf,y-161-59*scarf,155,30,88,26,red,.34+scarf);
+        ball(x-106-83*scarf,y-103-130*scarf,176,29,9,8,0xffb79e,.34+scarf);
         ball(x,y-225,151,151,39,40,red);
     }
     float angle=d*a.lean;
@@ -198,131 +234,151 @@ void duck(Duck a){
     };
     glow(hx,hy+153,151,67,0x582035,.32,2);
     piece(0,0,66,192,174,155,main);
-    piece(-d*21,-164,70,21,46,24,main,-d*.74);
-    piece(d*6,-163,67,16,35,22,main,d*.39);
-    if(!boy){
-        for(int k:{-1,1}){
-            piece(102+36*k,-145,178,47,36,24,red,k*.36,SILK);
-            piece(102+43*k,-144,200,23,9,8,0xcb1345,k*.2);
-        }
-        piece(102,-141,202,23,27,26,0xff6282,0,SILK);
-    }
+    piece(-d*21,-164,70,21,46,24,main,-d*.74-.37*gust());
+    piece(d*6,-163,67,16,35,22,main,d*.39-.35*gust());
     float look=d*a.turn*116;
     for(int k:{-1,1}){
-        float xx=look+k*(80-34*a.turn),yy=-4;
+        float xx=look+k*(80-34*a.turn)+a.gaze,yy=-4+a.down;
         float cheek=clamp(xx+k*21,-147.f,147.f);
-        piece(cheek,39,219,29-8*a.turn,15+5*a.blush,7,a.blush>.7?0xff5d67:0xff9081,.13*k);
-        if(a.happy>.48){
-            for(int j=-7;j<=7;j++)piece(xx+2.5*j,yy+.22*j*j,237,4.6,4.6,3,brown);
-        }else{
-            float h=max(2.f,27*(1-a.blink));
-            piece(xx,yy,235,20,h,13,brown,0,GLASS);
-            if(h>12){
-                piece(xx-6,yy-h*.38,250,6,6,3,0xfff9dd,0,PLAIN);
-                piece(xx+6,yy+h*.33,250,2.7,2.7,2,0xffdab7,0,PLAIN);
-            }
+        piece(cheek,39+a.down*.28,219,29-8*a.turn,15+5*a.blush,7,a.blush>.7?0xff6975:0xff9081,.13*k);
+        float close=max(a.blink,a.happy);
+        float h=(27+a.wide*11)*(1-close);
+        if(h>1){
+            piece(xx,yy,235,20+4*a.wide,h,13,brown,0,GLASS);
+            float shine=min(1.f,h/17);
+            piece(xx-6,yy-h*.38,250,6*shine,6*shine,3,0xfff9dd,0,PLAIN);
+            piece(xx+6,yy+h*.33,250,2.7*shine,2.7*shine,2,0xffdab7,0,PLAIN);
         }
-        if(boy&&t>38&&t<54)piece(xx,yy-45,230,18,4,5,0xb86532,k*.29);
-    }
-    float gape=(!boy?max(sneeze(),p(46,51)*abs(sin(t*11))):.68*p(38,40.6));
-    piece(look,39,239,43,12+16*gape,26,0x942437,0,SILK);
-    piece(look,47+15*gape,247,39,13,27,0xff7627,0,SILK);
-    piece(look,29-7*gape,248,49,18,39,0xff9825,0,SILK);
-    piece(look-12,23-7*gape,286,9,3,3,0xffd875,0,SILK);
-}
-void flower(Duck a){
-    float offer=e(19,23),drop=e(39,43),blow=e(38,38.84);
-    float x=a.x+242+100*offer,y=a.y-365+28*offer+54*drop;
-    float endx=a.x+172,endy=a.y-192;
-    float ang=atan2(x-endx,endy-y);
-    {
-        float dx=lerp1((x+endx)/2,943,drop),dy=lerp1((y+endy)/2,895,drop);
-        float len=lerp1(hypot(x-endx,y-endy)/2+12,114,drop);
-        ang=lerp1(ang,1.64,drop);
-        float tipx=dx+sin(ang)*(len-9),tipy=dy-cos(ang)*(len-9);
-        glow(973,918,201,28,0x32112a,.56*drop,2);
-        ball(dx,dy,124+200*drop,10,len,9,0x469555,ang);
-        ball(dx+33,dy-13,134+200*drop,48,18,14,0x70b652,-.44);
-        ball(tipx,tipy,165+200*drop,46,46-drop*18,34,0xff982c,0,SILK);
-    }
-    for(int i=0;i<12;i++){
-        float theta=i*pi/6;
-        float u=e(38+i*.019,39.75+.068*i);
-        float rad=theta+.13*sin(t*2);
-        float startx=x+75*sin(rad),starty=y-75*cos(rad);
-        float target=theta+a.lean;
-        float px=lerp1(startx,a.hx+195*sin(target),u)+sin(u*pi)*cos(i*2.3)*164;
-        float py=lerp1(starty,a.hy-178*cos(target),u)-sin(u*pi)*(155+12*i);
-        float transfer=e(65.32+.055*i,66.5+.09*i);
-        float back=transfer*pi;
-        if(i>=6){
-            Duck b=actor(-1);
-            float dest=pi*(i-8.5f)/5;
-            px=lerp1(px,b.hx+192*sin(dest),transfer);
-            py=lerp1(py,b.hy-178*cos(dest),transfer)-140*sin(back);
-            rad=lerp1(rad,dest,transfer)+2*back;
-        }else{
-            float dest=pi*(i-2.5f)/5;
-            px=lerp1(px,a.hx+192*sin(dest),transfer);
-            py=lerp1(py,a.hy-178*cos(dest),transfer);
-            rad=lerp1(rad,dest,transfer);
+        if(close>.46)for(int j=-9;j<=9;j++){
+            float pen=4.1*smooth((close-.46)/.54);
+            piece(xx+2.1*j,yy+a.happy*(.137*j*j-5),252,pen,pen,3,brown);
         }
-        float size=1+.35*u;
-        ball(px,py,117-119*u,26*size,62*size,25,i%2?0xfff5de:0xffcccb,rad+pi*2*u);
+        float brow=p(20.8,23.3,.43)+p(33.72,36.6,.4)+p(41.8,49.1,.52);
+        if(brow>.05)piece(xx,yy-42-10*a.wide,230,18*brow,4*brow,5,boy?0xb86532:0xa45847,k*.29);
     }
-    if(!blow)for(int i=0;i<17;i++){
-        float angle=i*2.4f,r=8*sqrt(i);
-        ball(x+cos(angle)*r,y+sin(angle)*r,200,5,5,5,0xffcf36);
+    float gape=a.beak;
+    float by=a.down*.59;
+    piece(look,39+by,239,43,12+16*gape,26,0x942437,0,SILK);
+    piece(look,47+15*gape+by,247,39,13,27,0xff7627,0,SILK);
+    piece(look,29-7*gape+by,248,49,18,39,0xff9825,0,SILK);
+    piece(look-12,23-7*gape+by,286,9,3,3,0xffd875,0,SILK);
+    for(int k:{-1,1}){
+        float raise=(boy?p(25.1,30,.73):0)+p(37+.18*k,42.3,.68);
+        float wave=(k==-d)*(p(10,12,.46)+p(46.8,49.6,.58));
+        float hold=(k==d)*e(56,58);
+        float theta=.32+a.flap+raise*2.74+wave*(1.95+.32*sin(12*t))+.39*hold;
+        float sx=x+k*(118-29*hold),sy=y-197;
+        float wx=sx+k*82*sin(theta)+k*13*raise,wy=sy+82*cos(theta);
+        ball(wx,wy,194+104*raise+hold*80,45,111,43,wing,-k*theta);
     }
 }
-void frame(){
+void ribbon(Duck a,Duck b){
+    float u=e(40.1,42.12);
+    float roll=lerp1(-b.lean,a.lean,u)+u*2*pi+.36*gust()*sin(10*t)+.45*bounce(42.12,16,3);
+    float x=lerp1(b.hx+99-143*b.lean,a.hx-93+143*a.lean,u);
+    float y=lerp1(b.hy-142-99*b.lean,a.hy-142-93*a.lean,u)-153*sin(u*pi)-21*bounce(42.12,16,3);
+    for(int k:{-1,1}){
+        ball(x+36*k*cos(roll),y+36*k*sin(roll),278,47,36,24,red,k*.36+roll,SILK);
+        ball(x+43*k*cos(roll),y+43*k*sin(roll),300,23,9,8,0xcb1345,k*.2+roll);
+    }
+    ball(x,y,305,23,27,26,0xff6282,0,SILK);
+}
+vector<RGB> photos[4];
+void scene(){
     fill(depth.begin(),depth.end(),-1000);
     Duck a=actor(1),b=actor(-1);
-    cx=960;cy=540;zoom=1;
-    if(t<6){zoom=1.13-.13*e(0,6);}
-    else if(t>=10&&t<14){cx=a.hx+95;cy=532;zoom=1.58+.19*e(10,14);}
-    else if(t>=17&&t<19.4){cx=b.hx-32;cy=501;zoom=1.91;}
-    else if(t>=20&&t<26){zoom=1+.3*e(20,26);}
-    else if(t>=26&&t<32.6){zoom=1.9+.28*e(26,32.6);cx=1114;cy=510;}
-    else if(t>=32.6&&t<35.35){zoom=1.85;cx=736;cy=497;}
-    else if(t>=35.35&&t<38){zoom=1.67+.55*e(35.35,38);cx=1131;cy=496;}
-    else if(t>=38&&t<42){zoom=1+.06*hump(38,38.8);cx+=13*sin(t*57)*hump(38,38.8);}
-    else if(t>=42&&t<46){zoom=1.47+.18*e(42,46);cx=607;cy=511;}
-    else if(t>=46&&t<49){zoom=1.81;cx=b.hx;cy=513;}
-    else if(t>=49&&t<63){zoom=1.12+.32*e(51,58);cy=522;}
-    else if(t>=63&&t<69){zoom=1.47;cy=540;}
-    else if(t>=69){zoom=1.19-.19*e(69,82);cy=498;}
     background();
-    flower(a);
-    duck(a);duck(b);
-    float love=e(55.86,56.7);
-    for(int i=0;i<9;i++){
-        float u=fmod(max(0.f,t-55.85f)+i*.43f,3.87f)/3.87;
-        if(t<55.85+i*.43)continue;
-        if(t>69&&u>.41)continue;
-        heart(964+sin(i*14.3f)*u*553,401-u*386,337,(26+17*noise(i))*sin(pi*u)*love*(1-e(68.6,69.4)*smooth((u-.28)/.13)),red);
+    for(int i=0;i<33;i++){
+        float u=fmod(t*.058f+noise(i*17+19)+e(39,43)*.72f,1.f);
+        float x=2070-2250*u;
+        float y=40+noise(i*17+7)*663+100*sin(u*5+i);
+        if(i%5==0||gust()>.001){
+            float size=i%5==0?1:gust();
+            ball(x,y,-66,12*size,(3+4*abs(sin(t*4+i)))*size,4,0xffb2a4,t*3+i,SILK);
+        }
     }
-    if(t>=57&&t<61)for(int i=0;i<3;i++)heart(1034+42*i,312-50*sin(i*1.7)-35*e(57,61),326,22*p(57,61),red);
-    for(int y=H*.773;y<H;y++){
-        float dim=.54f*smooth((float(y)/H-.773f)/.24f);
-        for(int x=0;x<W;x++)over(y*W+x,0x331128,dim);
+    duck(a);duck(b);ribbon(a,b);
+    for(int j=0;j<5;j++){
+        float u=sat((t-58.25-j*.61)/3.6);
+        heart(960+92*sin(2*j+u*3),359-218*u,351,(28+8*(j%2))*sin(pi*u),red);
     }
-    label(0,960,442,p(.25,5.7,.75),1,0x83253c,false);
-    label(1,960,566,p(.9,5.5,.6));
-    auto sub=[](int id,float a,float b){label(id,960,977,p(a,b,.37),1.15);};
-    sub(2,6.2,9.87);sub(3,10.24,13.7);sub(4,19.8,24.4);
-    sub(5,26,28);sub(6,29.2,32);sub(7,33,35.3);sub(6,36,37.98);
-    label(8,960,175,p(38,39.52,.18),.92+.28*hump(38,38.5),0xfff3c3);
-    sub(9,41.6,45);sub(10,49.3,51.1);sub(11,51.5,53.3);sub(12,53.5,56.7);
-    sub(17,63,65.1);sub(18,65.25,66.94);sub(19,67,70.4);
-    for(int j=0;j<2;j++){
-        float start=70.5+j*5.6;
-        float alpha=p(start,start+5.45,.73);
-        label(13+2*j,960,176,alpha,1,0x772031,false);
-        label(14+2*j,960,977,alpha);
+}
+void dim(float strength){
+    if(strength<=0)return;
+    for(int i=0;i<W*H;i++)over(i,0x270e23,strength);
+}
+void rect(float x,float y,float w,float h,Col c,float opacity){
+    for(int j=max(0,int(y*scalePx));j<min(H,int((y+h)*scalePx));j++)
+    for(int k=max(0,int(x*scalePx));k<min(W,int((x+w)*scalePx));k++)over(j*W+k,c,opacity);
+}
+// Printed photographs contain the actual exposure, before viewfinder graphics.
+void printPhoto(int n,float x,float y,float w,float angle,bool caption){
+    float ca=cos(angle),sa=sin(angle),dw=w*scalePx;
+    float cxp=x*scalePx,cyp=y*scalePx;
+    float half=caption?.36:.327;
+    int top=max(0,int(cyp-.52*dw)),bottom=min(H,int(cyp+.52*dw));
+    for(int j=top;j<bottom;j++)for(int k=max(0,int(cxp-.58*dw));k<min(W,int(cxp+.58*dw));k++){
+        float dx=(k-cxp)/dw,dy=(j-cyp)/dw;
+        float u=ca*dx+sa*dy,v=ca*dy-sa*dx;
+        if(abs(u)>.5||abs(v)>half){
+            if(abs(u-.005)<.503&&abs(v-.018)<half+.003)over(j*W+k,0x271126,.33);
+            continue;
+        }
+        int a=int((u/.944+.5)*W),b=int(((v+half-.028)/.531)*H);
+        buf[j*W+k]=(a>=0&&b>=0&&a<W&&b<H)?photos[n][b*W+a]:RGB{255,249,230};
     }
-    float f=sat(1-e(0,.7)+e(81.46,82));
-    if(f>0)for(int i=0;i<W*H;i++)over(i,0x280d23,f);
+    if(caption)label(5+n,x,y+w*.277,1,w/1240,0x73203e,false);
+}
+void frame(){
+    float actual=t;
+    cx=960;cy=540;zoom=1;
+    bool album=t>=71;
+    if(album){
+        fill(depth.begin(),depth.end(),-1000);background();dim(.54);
+        for(int i=0;i<4;i++){
+            float u=smooth((t-71-i*.62)/.81);
+            if(u>0)printPhoto(i,304+i*438,lerp1(1343,417+42*(i%2),u),509,(i%2?.095:-.091)+.47*(1-u),false);
+        }
+        label(9,960,765,p(73.7,79,.6));
+        label(10,960,856,p(74.8,79,.57));
+        label(11,960,815,p(79,81.98,.44));
+        heart(960,929,555,36*p(79.4,81.98,.42),red);
+    }else{
+        float closeA=p(20.95,23.85,.78)+p(46.99,49.99,.7);
+        float closeB=p(33.9,36.8,.77);
+        zoom=1.13+.68*(closeA+closeB)+.21*p(53,59.5,1.9)+.19*e(68,71);
+        cx+=214*(closeB-closeA);
+        cy-=24*(closeA+closeB);
+        for(float f:shutters)if(t>=f&&t<f+.18)t=f;
+        scene();
+        t=actual;
+        dim(.54*e(70.48,71));
+        label(0,960,414,p(.23,4.68,.66),1,0x792141,false);
+        label(1,960,548,p(1.15,4.6,.68),1,0x64213a,false);
+        label(12,1180,136,p(22.3,24.9,.49),1,0x6d1837,false);
+        label(13,735,142,p(34.65,36.87,.43),1,0x6d1837,false);
+        label(14,960,191,p(37,39.52,.43),1,0x6d1837,false);
+        for(int i=0;i<4;i++){
+            float f=shutters[i],dt=t-f;
+            if(dt>=-3&&dt<0){
+                int count=int(dt+3);
+                for(int x:{90,1830})for(int y:{85,995}){
+                    rect(x==90?x:x-85,y,85,5,0xfffaf1,.9);
+                    rect(x,y==85?y:y-85,5,90,0xfffaf1,.9);
+                }
+                rect(140,110,196,63,0x2c1227,.75);
+                label(19,208,141,1);label(15+i,296,141,1,1,0xffbc9c);
+                label(2+count,1720,160,1,1+.27*(1-smooth((dt+3-count)*3)),0x85193c,false);
+            }
+            if(dt>=0&&dt<.33)rect(0,0,1920,1080,0xfffbed,1-smooth(dt/.32));
+            if(dt>.33&&dt<4.69){
+                float on=e(f+.34,f+1.1),off=e(f+4.05,f+4.68);
+                dim(.58*(on-off));
+                printPhoto(i,960+off*360,540+1150*(1-on)-1150*off,1264+38*bounce(f+1.08,11,4),(i%2?.016:-.016)+.32*(1-on)+.18*off,true);
+            }
+        }
+    }
+    dim(1-e(0,.62)+e(81.48,82));
 }
 int main(int argc,char**argv){
     string dir=argv[1];
@@ -336,6 +392,8 @@ int main(int argc,char**argv){
     if(!file)return 2;
     W=atoi(argv[2]);H=W*9/16;scalePx=W/1920.f;
     buf.resize(W*H);depth.resize(W*H);
+    cx=960;cy=540;zoom=1.13;
+    for(int n=0;n<4;n++){t=shutters[n];scene();photos[n]=buf;}
     for(int f=atoi(argv[3]);f<atoi(argv[4]);f+=argc>5?atoi(argv[5]):1){
         t=f/24.f;frame();fwrite(buf.data(),3,buf.size(),stdout);
     }

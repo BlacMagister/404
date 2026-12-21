@@ -1,4 +1,4 @@
-name: Bunga buat kamu
+name: Jangan Kedip
 on:
   push:
     branches: [main]

@@ -1,4 +1,4 @@
-# Bunga buat kamu
+# Jangan Kedip
 
 [Tonton di GitHub Pages](https://blacmagister.github.io/404/)
 

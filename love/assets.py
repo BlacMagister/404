@@ -9,14 +9,13 @@ sky=sky.filter(ImageFilter.GaussianBlur(4.8))
 wood=Image.open('love/table.jpg').transpose(Image.Transpose.ROTATE_90)
 (out/'wood').write_bytes(wood.tobytes())
 titles=[
-('Bunga buat kamu',133),('sebuah misi romantis',43),
-('Hari ini harus romantis.',52),('Tenang. Sudah latihan.',50),
-('Cuma perlu kasih bunga.',50),('Haa...',62),('HAAAA...',82),
-('Aman.',56),('HACIIIM!',103),('Bunganya...',54),('Lho?',63),
-('Ternyata,',53),('aku yang jadi bunganya.',67),
-('Buat kamu,',88),('yang selalu bikin aku senyum.',49),
-('Aku sayang kamu.',88),('Setiap hari. Termasuk hari ini.',46),
-('Haa...',48),('Jangan lagi...',54),('Eh, kita kembaran!',58)]
+('Jangan Kedip!',142),('satu foto berdua. masa susah?',47),
+('3',88),('2',88),('1',88),('01    /    Aku kedip.',51),
+('02    /    Gantian kamu.',51),('03    /    Kok aku yang pakai pita?',49),
+('04    /    Akhirnya kompak.',52),('Kalau fotonya sama kamu,',69),
+('yang gagal pun nggak mau kuhapus.',65),('Aku sayang kamu.',82),
+('Lagi?',58),('Sekali lagi.',57),('Kali ini, tahan...',52),
+('01',32),('02',32),('03',32),('04',32),('AUTO',27)]
 with (out/'titles').open('wb') as fp:
     for s,size in titles:
         font=ImageFont.truetype('love/Fredoka.ttf',size*2)
