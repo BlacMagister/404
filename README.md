@@ -1,5 +1,7 @@
-# 404 / Orbit
+# Lompatan Kecil
 
-[Tonton demo](https://blacmagister.github.io/404/)
+[Tonton film](https://blacmagister.github.io/404/)
 
-Setiap push ke main menjalankan GitHub Actions untuk memasang Blender dan FFmpeg, merender film.py, lalu menerbitkan site/ ke GitHub Pages. Untuk render lokal dengan kedua tool terpasang, jalankan `bash render.sh`.
+Blender menjalankan film.py dengan bpy, Python membuat musik lewat score.py, lalu FFmpeg menyatukan 336 frame dan audio. Jalankan bash render.sh untuk membuat site/ secara lokal. Setiap push ke main menerbitkan hasil melalui GitHub Pages.
+
+Untuk alat tambahan, gunakan npm ci untuk Three.js, Motion Canvas, React, TypeScript dan Remotion. Gunakan micromamba create -f environment.yml untuk Manim dan kompiler GLSL. Houdini memerlukan instalasi dan lisensi SideFX terpisah.

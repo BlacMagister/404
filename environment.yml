@@ -1,0 +1,6 @@
+name: film404
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - manim=0.22.1
+  - glslang=16.7.0
