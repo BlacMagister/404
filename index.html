@@ -2,16 +2,36 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nadi Turbo · 404</title>
+<meta name="theme-color" content="#311527">
+<title>Bunga buat kamu ♡</title>
+<meta property="og:title" content="Bunga buat kamu ♡">
+<meta property="og:description" content="Ada kejutan kecil buat kamu. Putar pakai suara, ya.">
+<meta property="og:image" content="https://blacmagister.github.io/404/cover.jpg">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 0,#162544,transparent 62%),#080a16;color:#f7f7fc;font:16px system-ui}
-main{width:min(94%,1150px);padding:22px 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(24px,4vw,46px);font-weight:950;font-style:italic;letter-spacing:-.05em;margin:0 0 18px}em{color:#28fadd}small{font-weight:700;letter-spacing:.12em;color:#a7b6ce}video{display:block;width:100%;max-height:74svh;aspect-ratio:16/9;background:#050612;border-radius:10px}
-footer{margin-top:16px;font-size:14px;color:#bfcae1}a{color:#2fffe1;white-space:nowrap}p{margin:0}@media(max-width:550px){footer{align-items:start;flex-direction:column}small{font-size:10px}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 0,#722f46,transparent 76%),#200f1c;color:#fff2dd;font:16px system-ui}
+main{width:min(94%,1200px);padding:24px 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:italic 500 clamp(27px,4.6vw,56px) Georgia,serif;letter-spacing:-.04em;margin:0 0 16px}
+span{color:#ffada6}small{font-variant-numeric:tabular-nums;color:#ffc9bd}
+video{display:block;width:100%;max-height:73svh;aspect-ratio:16/9;border-radius:14px;background:#1d0c17;box-shadow:0 18px 50px #10030f66}
+footer{margin-top:16px;color:#ffdfd5;font-size:clamp(13px,1.5vw,16px)}
+select{font:inherit;border:1px solid #f4b69877;background:#401e33;color:#fff2dd;padding:9px 12px;border-radius:24px}
+@media(orientation:landscape) and (max-height:530px){main{padding:4px 0;width:80%}header{display:none}footer{margin-top:6px}}
 </style>
 <main>
-<header><h1>NADI <em>TURBO</em></h1><small>404 GP · 02:30</small></header>
-<video src="nadi.mp4" poster="nadi.jpg" controls playsinline preload="metadata" aria-label="Film balapan Nadi Turbo"></video>
-<footer><p>Kai start di posisi terakhir. Setiap tiga kristal membuka satu level baru.</p><a href="nadi.mp4" download>Unduh MP4 ↓</a></footer>
+<header><h1>Bunga buat kamu <span>♡</span></h1><small>01:22</small></header>
+<video controls playsinline preload="metadata" poster="cover.jpg" src="bunga.mp4" aria-label="Bunga buat kamu"></video>
+<footer>Putar pakai suara, ya ♡<select aria-label="Kualitas video"><option value="bunga.mp4">1080p</option><option value="bunga-4k.mp4">4K UHD</option></select></footer>
 </main>
+<script>
+const video=document.querySelector('video'), quality=document.querySelector('select')
+quality.value='bunga.mp4'
+quality.onchange=()=>{
+ const time=video.currentTime,playing=!video.paused
+ video.src=quality.value
+ video.currentTime=time
+ if(playing) video.play().catch(()=>{})
+}
+</script>
 </html>

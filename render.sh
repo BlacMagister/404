@@ -1,10 +1,25 @@
+#!/usr/bin/env bash
 set -euo pipefail
-temp=$(mktemp -d)
-mkdir -p site
-g++ -O3 -std=c++17 race/race.cpp -l:libcairo.so.2 -o "$temp/race"
-python3 race/music.py "$temp/score.wav"
-"$temp/race" 0 3600 | ffmpeg -y -loglevel error -f rawvideo -pixel_format bgr0 -video_size 1280x720 -framerate 24 -i - \
-    -i "$temp/score.wav" -c:a aac -b:a 192k -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -movflags +faststart site/nadi.mp4
-test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 site/nadi.mp4)" = 3600
-ffmpeg -y -loglevel error -ss 2 -i site/nadi.mp4 -frames:v 1 site/nadi.jpg
-cp index.html site/
+tmp=$(mktemp -d)
+case "$1" in
+  render)
+    python3 love/assets.py "$tmp"
+    g++ -std=c++17 -O3 -ffast-math love/film.cpp -o "$tmp/film"
+    start=$((246*$2))
+    "$tmp/film" "$tmp" 3840 "$start" "$((start+246))" |
+      ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -video_size 3840x2160 -framerate 24 -i - \
+        -an -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 18 -maxrate 28M -bufsize 48M -g 48 "part$2.mp4"
+    ;;
+  publish)
+    mkdir -p site
+    python3 love/music.py "$tmp/music.wav"
+    for n in {0..7}; do echo "file '$PWD/part$n.mp4'"; done > "$tmp/sequence"
+    ffmpeg -v error -y -f concat -safe 0 -i "$tmp/sequence" -i "$tmp/music.wav" -c:v copy -c:a aac -b:a 192k -movflags +faststart site/bunga-4k.mp4
+    ffmpeg -v error -y -i site/bunga-4k.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -crf 18 -preset veryfast -maxrate 7M -bufsize 12M -g 48 -c:a copy -movflags +faststart site/bunga.mp4
+    for film in site/bunga*.mp4; do
+      test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$film")" = 1968
+    done
+    ffmpeg -v error -y -ss 23 -i site/bunga.mp4 -frames:v 1 -q:v 2 site/cover.jpg
+    cp index.html site/
+    ;;
+esac

@@ -1,9 +1,19 @@
-# Nadi Turbo
+# Bunga buat kamu
 
-[Tonton film](https://blacmagister.github.io/404/)
+[Tonton di GitHub Pages](https://blacmagister.github.io/404/)
 
-Film balapan 150 detik, 1280 × 720, 24 fps. Jalankan `bash render.sh` dari root repo dengan g++, Cairo, font DejaVu Sans, Python 3, NumPy dan FFmpeg. Hasil ada di site/. GitHub Actions menerbitkan hasil ke Pages saat push ke main.
+Film 82 detik, 24 fps. Renderer C++ di love/film.cpp merender langsung pada 3840 × 2160. Pilihan 1080p dibuat dari master 4K. Musik dan efek stereo disintesis oleh love/music.py.
 
-- race/race.cpp menghitung posisi pembalap, kamera, lintasan, level, grafis 3D dan papan hasil.
-- race/music.py menyintesis musik stereo, suara mesin dan efek.
-- archive/ menyimpan proyek Blender Jembatan Pulang. Jalankan dari direktori archive.
+Gunakan g++, Python 3, Pillow dengan FreeType, NumPy dan FFmpeg. Jalankan dari root repo.
+
+```bash
+for n in {0..7}; do bash render.sh render "$n"; done
+bash render.sh publish
+```
+
+## Aset
+
+- Foto [Venice Sunset](https://polyhaven.com/a/venice_sunset) dan tekstur [Wood Table 001](https://polyhaven.com/a/wood_table_001) dari Poly Haven, CC0.
+- Fredoka dari Google Fonts, SIL Open Font License di love/OFL.txt.
+
+Proyek sebelumnya tersimpan di race/ dan archive/.
