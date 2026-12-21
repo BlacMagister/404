@@ -2,7 +2,7 @@
 import numpy as np
 import wave,sys
 R=44100
-mix=np.zeros((82*R,2))
+mix=np.zeros((92*R,2))
 rng=np.random.default_rng(14)
 tau=2*np.pi
 def sound(at,hz,dur,vol,pan=0,kind='pluck',slide=0):
@@ -25,11 +25,11 @@ def note(at,n,d,v,pan=0,k='pluck'):
     sound(at,440*2**((n-69)/12),d,v,pan,k)
 chords=[[48,52,55,59],[43,47,50,55],[45,48,52,55],[41,45,48,52],[50,53,57,60],[43,47,50,53]]
 melody=[[76,79,83,81],[79,74,71,74],[72,76,79,76],[77,76,72,69],[74,77,81,84],[83,79,77,74]]
-for i in range(41):
+for i in range(46):
     at=i*2
-    if at in (14,26,28,40,42,62):continue
+    if at in (14,26,28,40,52,72):continue
     c=[0,1,2,3,4,5,0,1][i%8]
-    if i>=34:c=[3,4,1,2,3,5,0][i-34]
+    if i>=39:c=[3,4,1,2,3,5,0][i-39]
     ns=chords[c]
     for j,n in enumerate(ns):
         note(at+.05*j,n+12,2.5,.033,(j-1.5)*.2,'pad')
@@ -38,16 +38,16 @@ for i in range(41):
         for k,n in enumerate(ns[1:]):
             note(at+j*2/3+.017*k,n,.78,.044,.2)
     for j,n in enumerate(melody[c]):
-        if i==40:n=[76,67,72,84][j]
-        if 42<=at<=46 and j>0:continue
+        if i==45:n=[76,67,72,84][j]
+        if 52<=at<=56 and j>0:continue
         sec=at+[0,.66,1,1.33][j]
         note(sec,n,1.29,.13,-.14)
         note(sec+.17,n,.85,.032,.45)
 # Alternating footsteps, synchronized to the world-space plants.
-for start,step,n,pan in [(4.45,.328,15,-.4),(5.9,.328,15,.4),(54.25,.48,3,-.2)]:
+for start,step,n,pan in [(4.45,.328,15,-.4),(5.9,.328,15,.4),(42.72,.285,7,-.45),(43.06,.285,7,.14),(47.49,.34,7,-.4),(47.18,.34,7,.26),(64.25,.48,3,-.2)]:
     for i in range(n):
         sound(start+step*(i+1),172+i%2*60,.13,.115,pan,'pop',-950)
-for j,f in enumerate((16,29,43,64)):
+for j,f in enumerate((16,29,53,74)):
     for k in range(3):
         sound(f-3+k,930+120*k,.155,.114,0,'pop')
     for dt in (0,.082):
@@ -61,11 +61,19 @@ sound(39.16,0,3.3,.26,-.24,'air')
 sound(40.05,430,1.2,.09,.22,'pad',350)
 sound(41.27,830,1.1,.087,-.27,'pad',-528)
 sound(42.12,212,.33,.25,-.25,'pop',-295)
-for a,pan,count in [(47.4,.38,9),(49.29,-.37,7)]:
+# Sliding fabric, a gust, takeoff, and two distinct landing sounds
+sound(42.34,0,2.33,.113,-.32,'air')
+sound(44.28,0,2.23,.285,-.49,'air')
+sound(44.86,237,.52,.152,-.47,'pad',1040)
+sound(45.62,112,.33,.39,-.44,'pop',-240)
+sound(46.22,548,.29,.154,-.42,'pop',-640)
+for j,n in enumerate((76,79,84,88)):
+    note(46.28+j*.115,n,.94,.11,-.27)
+for a,pan,count in [(57.4,.38,9),(59.29,-.37,7)]:
     for k in range(count):
         sound(a+.46*k,448+35*(k%3)+pan*136,.25,.122,pan,'pop',636)
-for i in range(4):sound(71+i*.62,0,.68,.115,0,'air')
-for j in range(41):sound(j*2,0,3,.014,-.22 if j%2 else .22,'air')
+for i in range(4):sound(81+i*.62,0,.68,.115,0,'air')
+for j in range(46):sound(j*2,0,3,.014,-.22 if j%2 else .22,'air')
 mix[-R:]*=np.linspace(1,0,R)[:,None]
 with wave.open(sys.argv[1],'wb') as f:
     f.setparams((2,2,R,0,'NONE',''))

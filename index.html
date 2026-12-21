@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#311527">
 <title>Jangan Kedip! ♡</title>
 <meta property="og:title" content="Jangan Kedip! ♡">
-<meta property="og:description" content="Ada kejutan kecil buat kamu. Putar pakai suara, ya.">
-<meta property="og:image" content="https://blacmagister.github.io/404/kedip.jpg">
+<meta property="og:description" content="Dua bebek, satu pita, dan empat jepretan. Putar pakai suara, ya.">
+<meta property="og:image" content="https://blacmagister.github.io/404/pita.jpg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 40% 0,#722f46,transparent 76%),#200f1c;color:#fff2dd;font:16px system-ui}
@@ -20,13 +20,13 @@ select{font:inherit;border:1px solid #f4b69877;background:#401e33;color:#fff2dd;
 @media(orientation:landscape) and (max-height:530px){main{padding:4px 0;width:80%}header{display:none}footer{margin-top:6px}}
 </style>
 <main>
-<header><h1>Jangan Kedip! <span>♡</span></h1><small>01:22</small></header>
-<video controls playsinline preload="metadata" poster="kedip.jpg" src="kedip.mp4" aria-label="Jangan Kedip!"></video>
-<footer>Putar pakai suara, ya ♡<select aria-label="Kualitas video"><option value="kedip.mp4">1080p</option><option value="kedip-4k.mp4">4K UHD</option></select></footer>
+<header><h1>Jangan Kedip! <span>♡</span></h1><small>01:32</small></header>
+<video controls playsinline preload="metadata" poster="pita.jpg" src="pita.mp4" aria-label="Jangan Kedip!"></video>
+<footer>Putar pakai suara, ya ♡<select aria-label="Kualitas video"><option value="pita.mp4">1080p</option><option value="pita-4k.mp4">4K UHD</option></select></footer>
 </main>
 <script>
 const video=document.querySelector('video'), quality=document.querySelector('select')
-quality.value='kedip.mp4'
+quality.value='pita.mp4'
 quality.onchange=()=>{
  const time=video.currentTime,playing=!video.paused
  video.src=quality.value

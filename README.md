@@ -2,7 +2,7 @@
 
 [Tonton di GitHub Pages](https://blacmagister.github.io/404/)
 
-Film 82 detik, 24 fps. Renderer C++ di love/film.cpp merender langsung pada 3840 × 2160. Pilihan 1080p dibuat dari master 4K. Musik dan efek stereo disintesis oleh love/music.py.
+Film 92 detik, 24 fps. Renderer C++ di love/film.cpp merender langsung pada 3840 × 2160. Pilihan 1080p dibuat dari master 4K. Musik dan efek stereo disintesis oleh love/music.py.
 
 Gunakan g++, Python 3, Pillow dengan FreeType, NumPy dan FFmpeg. Jalankan dari root repo.
 
