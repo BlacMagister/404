@@ -15,16 +15,16 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        start: [1, 85, 169, 253]
+        start: [1, 73, 145, 217, 289, 361, 433, 505]
     steps:
       - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
-      - name: Render 84 frames
+      - name: Render 72 frames
         env:
           START: ${{ matrix.start }}
         run: |
           mkdir frames
-          FRAMES="$PWD/frames" END=$((START+83)) blender -b --factory-startup --python-exit-code 1 -P film.py > render.log || { tail -40 render.log; exit 1; }
+          FRAMES="$PWD/frames" END=$((START+71)) blender -b --factory-startup --python-exit-code 1 -P film.py > render.log || { tail -40 render.log; exit 1; }
       - uses: actions/upload-artifact@v6
         with:
           name: frames-${{ matrix.start }}
